@@ -6,24 +6,41 @@ the text the preview shows, highlights every match, and steps through them.
 
 ## Install
 
-Build first — the Harness serves the browser half from `lib/client.js`:
+Install the packaged release; the tarball already contains the built browser
+half, so nothing is compiled on your machine:
+
+```sh
+dsh plugin --profile web add \
+  https://github.com/driekey/dsh-preview-find/releases/download/v0.1.0/dsh-preview-find-0.1.0.tgz
+```
+
+The command forwards to pnpm inside the profile and then registers the package
+as a profile layer, because `package.json` declares `dsh.bundle.patch`; no
+manual `dsh.profile.bundles` edit is needed. Reload the page and the find button
+appears on every preview that renders text; the plugin also shows up on the
+Plugins page, where it can be switched off.
+
+Install the bare git spec (`github:driekey/dsh-preview-find`) only when you want
+the branch head: the repository does not track build output, and pnpm refuses to
+run a git-hosted package's `prepare` script until it is allowlisted, so that
+form is not a supported install path.
+
+### Alternative: npm
+
+```sh
+dsh plugin --profile web add dsh-preview-find
+```
+
+`npm publish` builds the same two files through `prepack`, so the tarball
+carries `lib/` as well.
+
+### From a local checkout
 
 ```sh
 pnpm install
 pnpm run build      # lib/index.js (host half) and lib/client.js (browser half)
+dsh plugin --profile web add /absolute/path/to/dsh-preview-find
 ```
-
-Then install the package into a profile and load it as a bundle:
-
-```sh
-dsh plugin add /home/<you>/workspace/deepseek-plugin/dsh-preview-find
-```
-
-`dsh plugin add` only installs the pnpm dependency. This package also ships a
-bundle layer (`dsh.bundle.patch`), so list `dsh-preview-find` in
-`dsh.profile.bundles` of the profile's `package.json` — the Plugins page writes
-the same entry when it installs a bundle — then reload the page. The plugin
-appears on the Plugins page and can be switched off there.
 
 Re-run `pnpm run build` after changing the source: the browser artifact is
 cached immutably per revision, and a reload picks up the new one.

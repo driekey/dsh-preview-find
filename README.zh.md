@@ -4,23 +4,35 @@ DeepSeek Harness 的文件预览"查找"插件：在预览工具栏加一个搜�
 
 ## 安装
 
-先构建——浏览器半就是 Harness 直接读取的 `lib/client.js`：
+安装 release 里打包好的 tgz，里面已经带着构建好的浏览器半，本机不需要编译：
+
+```sh
+dsh plugin --profile web add \
+  https://github.com/driekey/dsh-preview-find/releases/download/v0.1.0/dsh-preview-find-0.1.0.tgz
+```
+
+这条命令把安装转发给该 profile 里的 pnpm，随后因为 `package.json` 声明了 `dsh.bundle.patch`，
+它会自动把这个包登记为该 profile 的一层 bundle——不需要手动改 `dsh.profile.bundles`。刷新页面后，
+凡是会渲染文本的预览都会出现搜索按钮；插件也会出现在 Plugins 页面，可以随时关掉。
+
+裸 git spec（`github:driekey/dsh-preview-find`）只有在你想跟分支最新代码时才用：仓库不跟踪构建产物，
+而 pnpm 默认禁止执行 git 包的 `prepare` 脚本（需要 allowlist），所以那种写法不是受支持的安装方式。
+
+### 备选：npm
+
+```sh
+dsh plugin --profile web add dsh-preview-find
+```
+
+`npm publish` 通过 `prepack` 跑同一条构建，发布的 tarball 里同样带着 `lib/`。
+
+### 从本地目录安装
 
 ```sh
 pnpm install
 pnpm run build      # lib/index.js（宿主半）+ lib/client.js（浏览器半）
+dsh plugin --profile web add /absolute/path/to/dsh-preview-find
 ```
-
-再把包装进 profile，并作为一个 bundle 加载：
-
-```sh
-dsh plugin add /home/<you>/workspace/deepseek-plugin/dsh-preview-find
-```
-
-`dsh plugin add` 只装 pnpm 依赖。本包还带一层 bundle 配置（`dsh.bundle.patch`），
-所以要把 `dsh-preview-find` 加进该 profile `package.json` 的
-`dsh.profile.bundles`（Plugins 页面安装 bundle 时写的是同一个字段），然后刷新页面。
-插件会出现在 Plugins 页面，也可以在那里关掉。
 
 改完源码要重新 `pnpm run build`：浏览器产物按 revision 做不可变缓存，刷新页面就会拿到新的那份。
 

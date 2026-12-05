@@ -10,7 +10,18 @@
     "search"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/driekey/dsh-preview-find.git"
+  },
+  "homepage": "https://github.com/driekey/dsh-preview-find#readme",
+  "bugs": {
+    "url": "https://github.com/driekey/dsh-preview-find/issues"
+  },
   "type": "module",
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+  },
   "main": "./lib/index.js",
   "exports": {
     ".": {
@@ -44,7 +55,8 @@
     "build": "tsdown",
     "pretest": "tsdown",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepack": "pnpm run build"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=4.0.0"
@@ -66,5 +78,8 @@
     "tsdown": "^0.22.14",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
