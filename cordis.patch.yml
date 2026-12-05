@@ -1,0 +1,9 @@
+# dsh-preview-find bundle layer — applied when a profile lists this bundle.
+#
+# The entry loads the Host half (lib/index.js), which has no behavior of its
+# own. Its browser half arrives over exports["./client"] because package.json
+# declares dsh.client.platform: "web"; the web shell serves it from /plugins and
+# activates it as the same Cordis plugin.
+- insert:
+    - id: preview-find
+      name: dsh-preview-find
