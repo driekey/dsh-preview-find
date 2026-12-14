@@ -43,10 +43,13 @@ function loadBundle(): Record<string, unknown> {
   new Function('window', readFileSync(resolve(process.cwd(), 'lib/client.js'), 'utf8'))(window)
   if (registration === undefined) throw new Error('bundle registered no factory')
   expect(registration.id).toBe('dsh-preview-find')
+  // The loader resolves `<package>/client` and the bare package name to one module, so the
+  // stand-in table carries both forms of every package it serves.
   const table: Record<string, unknown> = {
     react: nodeRequire('react'),
     'react/jsx-runtime': nodeRequire('react/jsx-runtime'),
     '@deepseek-ai/dsh-client-ui-primitives': primitives,
+    '@deepseek-ai/dsh-client-ui-primitives/client': primitives,
   }
   return registration.factory((specifier: string) => {
     if (!(specifier in table)) throw new Error(`module table has no "${specifier}"`)

@@ -16,14 +16,23 @@ import { defineConfig } from 'tsdown'
 
 const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { name: string }
 
-/** Module specifiers the web shell shares into its frozen module table. */
+/**
+ * Module specifiers the web shell shares into its frozen module table.
+ *
+ * The source imports the bare package names: 0.2.2-rc.5 has no `./client`
+ * export for ui-slots or ui-primitives, and 0.3.0 resolves either form to one
+ * module, so both stay external.
+ */
 const PLATFORM_MODULES = [
   'react', 'react/jsx-runtime', 'react-dom', 'react-dom/client', '@deepseek-ai/cordis',
   'zod', '@tanstack/react-virtual',
   '@deepseek-ai/dsh-client-store',
   '@deepseek-ai/dsh-client-ui-slots',
+  '@deepseek-ai/dsh-client-ui-slots/client',
   '@deepseek-ai/dsh-client-ui-primitives',
+  '@deepseek-ai/dsh-client-ui-primitives/client',
   '@deepseek-ai/dsh-client-ui-dockkit',
+  '@deepseek-ai/dsh-client-ui-dockkit/client',
 ]
 
 /** Open the registration closure the shell's loader expects. */
